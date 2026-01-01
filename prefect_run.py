@@ -29,13 +29,13 @@ def run_email_cash_dash_task():
     EMAIL_UID = email_value.get("EMAIL_UID")
     EMAIL_PWD = email_value.get("EMAIL_PWD")
 
-    # var1 = Variable.get('email_fail_notifications')
-    # EMAIL_FAIL = var1['EMAIL_FAIL']
-    EMAIL_FAIL = 'eric.dire@mastermind.com'
+    var1 = Variable.get('email_fail_notifications')
+    EMAIL_FAIL = var1['EMAIL_FAIL']
+    # EMAIL_FAIL = 'eric.dire@mastermind.com'
 
-    # var1 = Variable.get('email_cash_dash')
-    # EMAIL_SEND = var1['EMAIL_SEND']
-    EMAIL_SEND = 'eric.dire@mastermind.com'
+    var1 = Variable.get('email_cash_dash')
+    EMAIL_SEND = var1['EMAIL_SEND']
+    # EMAIL_SEND = 'eric.dire@mastermind.com'
 
     bigquery_block = Secret.load("bbg-bigquery-sa")
     bigquery_value = bigquery_block.get()
