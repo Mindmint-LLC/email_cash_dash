@@ -16,6 +16,9 @@ import asyncio
 import check_good_data
 
 
+run_date = dt.date.today() - dt.timedelta(days=1)
+
+
 @task(log_prints=True)
 def run_email_cash_dash_task():
     var1 = Variable.get('cash_dash_categories')
@@ -26,11 +29,13 @@ def run_email_cash_dash_task():
     EMAIL_UID = email_value.get("EMAIL_UID")
     EMAIL_PWD = email_value.get("EMAIL_PWD")
 
-    var1 = Variable.get('email_fail_notifications')
-    EMAIL_FAIL = var1['EMAIL_FAIL']
+    # var1 = Variable.get('email_fail_notifications')
+    # EMAIL_FAIL = var1['EMAIL_FAIL']
+    EMAIL_FAIL = 'eric.dire@mastermind.com'
 
-    var1 = Variable.get('email_cash_dash')
-    EMAIL_SEND = var1['EMAIL_SEND']
+    # var1 = Variable.get('email_cash_dash')
+    # EMAIL_SEND = var1['EMAIL_SEND']
+    EMAIL_SEND = 'eric.dire@mastermind.com'
 
     bigquery_block = Secret.load("bbg-bigquery-sa")
     bigquery_value = bigquery_block.get()
@@ -87,7 +92,7 @@ def run_email_cash_dash_task():
     # df_budget['eom'] = pd.to_datetime(df_budget['eom'])
     # df_budget['yrmnth'] = df_budget['eom'].dt.to_period('M')
 
-    df_budget = df[df['effective_date'].dt.year == dt.datetime.now().year - 1]
+    df_budget = df[df['effective_date'].dt.year == run_date.year - 1]
     df_budget = df_budget.groupby(['yrmnth', 'new_category'])['amount'].sum()
     df_budget = pd.DataFrame(df_budget).reset_index()
     df_budget.rename({'yrmnth':'eom', 'new_category':'category_budget'}, axis=1, inplace=True)
@@ -96,7 +101,7 @@ def run_email_cash_dash_task():
 
     #%% Daily Data ################################################################################################################
 
-    eom = dt.date.today() + dt.timedelta(days=-1) + pd.offsets.MonthEnd(0)
+    eom = run_date + pd.offsets.MonthEnd(0)
     recent_date = eom + pd.offsets.MonthBegin(-1)
     recent_date = dt.datetime(recent_date.year, recent_date.month, recent_date.day)
     peom = eom + pd.offsets.MonthEnd(-12)
@@ -614,7 +619,7 @@ def run_email_cash_dash_task():
     ]
 
     SendEmail(to_email_addresses=EMAIL_FAIL
-            , subject= 'MM Daily Dash - ' + dt.date.today().strftime('%m-%d-%Y')
+            , subject= 'MM Daily Dash - ' + run_date.strftime('%m-%d-%Y')
             , body=body
             , user=EMAIL_UID
             , password=EMAIL_PWD
@@ -622,6 +627,7 @@ def run_email_cash_dash_task():
             )
 
 
+@flow
 def run_email_cash_dash():
     if asyncio.run(check_good_data.get_data_status()):
         run_email_cash_dash_task()
