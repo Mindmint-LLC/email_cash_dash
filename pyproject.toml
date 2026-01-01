@@ -103,6 +103,7 @@ dependencies = [
     "pillow==11.1.0",
     "platformdirs==4.3.6",
     "prefect==3.2.2",
+    "prefect-docker>=0.6.3",
     "premailer==3.10.0",
     "prometheus-client==0.21.1",
     "prompt-toolkit==3.0.50",

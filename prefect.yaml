@@ -30,6 +30,7 @@ pull:
 # the deployments section allows you to provide configuration for deploying flows
 deployments:
 - name: email-cash-dash
+  description: https://github.com/edire/docker_reporting.git
   version: latest
   entrypoint: prefect_run.py:run_email_cash_dash
   work_pool:
