@@ -13,6 +13,7 @@ from matplotlib.dates import date2num
 from dwebdriver import ChromeDriver
 import json
 import asyncio
+import time
 import check_good_data
 
 
@@ -627,12 +628,27 @@ def run_email_cash_dash_task():
             )
 
 
-@flow
+# dbt-analytics-master runs hourly at :01 and finishes by about :07. If its last run
+# failed, wait for the next one. 6 checks 10 minutes apart covers the next hourly run
+# and stays under the Cloud Run job's 1-hour limit.
+DATA_CHECKS = 6
+DATA_CHECK_WAIT_MINUTES = 10
+
+
+@flow(log_prints=True)
 def run_email_cash_dash():
-    if asyncio.run(check_good_data.get_data_status()):
-        run_email_cash_dash_task()
-    else:
-        print("Data is not ready, skipping email cash dash.")
+    for check in range(1, DATA_CHECKS + 1):
+        if asyncio.run(check_good_data.get_data_status()):
+            print("Last dbt-analytics-master run passed. Sending email cash dash.")
+            run_email_cash_dash_task()
+            return
+        if check < DATA_CHECKS:
+            print(f"Data is not ready: last dbt-analytics-master run did not pass. "
+                  f"Checking again in {DATA_CHECK_WAIT_MINUTES} minutes ({check}/{DATA_CHECKS}).")
+            time.sleep(DATA_CHECK_WAIT_MINUTES * 60)
+    # Fail the run so the Prefect failure alert fires, instead of finishing as Completed.
+    raise RuntimeError(f"Email cash dash NOT sent: dbt-analytics-master did not pass "
+                       f"after {DATA_CHECKS} checks.")
 
 
 if __name__ == '__main__':
